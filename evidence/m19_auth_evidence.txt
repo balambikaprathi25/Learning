@@ -1,0 +1,11 @@
+=== LAB 19: ROLE MATRIX (ALLOW & DENY) + RULESET SQL ===
+Dock POST /api/stock/ HTTP: 201
+Exec DELETE /api/part/1/ HTTP: 403 ({"detail":"You do not have permission to perform this action."})
+ group_name | resource | can_view | can_add | can_delete 
+------------+----------+----------+---------+------------
+ lab-dock   | stock    | t        | t       | f
+ lab-dock   | part     | t        | f       | f
+ lab-exec   | stock    | t        | f       | f
+ lab-exec   | part     | t        | f       | f
+(4 rows)
+

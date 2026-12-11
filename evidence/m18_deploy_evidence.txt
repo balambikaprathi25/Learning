@@ -1,0 +1,3 @@
+=== LAB 18: PINNED IMAGE ID & PRODUCTION CONFIG ===
+inventree/inventree:stable -> sha256:f41bf1b301a50533a07a9d83450284b19cdde0a3e586e5f8048d0122e5d7521a
+DEBUG: False | PLUGINS_ENABLED: True

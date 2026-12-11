@@ -1,0 +1,73 @@
+=== 1. COMPOSE SERVICES ===
+NAME               IMAGE                        COMMAND                  SERVICE            CREATED          STATUS                    PORTS
+inventree-cache    redis:7-alpine               "docker-entrypoint.s…"   inventree-cache    23 minutes ago   Up 23 minutes (healthy)   6379/tcp
+inventree-db       postgres:17                  "docker-entrypoint.s…"   inventree-db       23 minutes ago   Up 23 minutes (healthy)   5432/tcp
+inventree-proxy    caddy:alpine                 "caddy run --config …"   inventree-proxy    23 minutes ago   Up 21 minutes (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+inventree-server   inventree/inventree:stable   "/bin/bash ./init.sh…"   inventree-server   23 minutes ago   Up 7 minutes (healthy)    8000/tcp
+inventree-worker   inventree/inventree:stable   "/bin/bash ./init.sh…"   inventree-worker   23 minutes ago   Up 21 minutes (healthy)   8000/tcp
+
+=== 2. API ROOT VERSION INFO ===
+{
+    "server": "InvenTree",
+    "id": null,
+    "version": "1.7.6",
+    "instance": "InvenTree",
+    "apiVersion": 570,
+    "worker_running": true,
+    "worker_count": 4,
+    "worker_pending_tasks": 0,
+    "plugins_enabled": true,
+    "plugins_install_disabled": false,
+    "email_configured": false,
+    "debug_mode": false,
+    "docker_mode": true,
+    "default_locale": "en-us",
+
+=== 3. GUNICORN CONFIG ===
+"""Gunicorn configuration script for InvenTree web server."""
+
+import multiprocessing
+
+bind = '0.0.0.0:8000'
+
+workers = multiprocessing.cpu_count() * 2 + 1
+
+max_requests = 1000
+max_requests_jitter = 50
+
+# preload app so that the ready functions are only executed once
+
+=== 4. WORKER HEARTBEAT LOGS ===
+inventree-worker  | /root/.local/lib/python3.14/site-packages/django/db/models/fields/__init__.py:1612: RuntimeWarning: DateTimeField PartPricing.updated received a naive datetime (2026-11-10 00:00:00) while time zone support is active.
+inventree-worker  |   warnings.warn(
+inventree-worker  | /root/.local/lib/python3.14/site-packages/django/db/models/fields/__init__.py:1612: RuntimeWarning: DateTimeField DataImportSession.timestamp received a naive datetime (2026-12-05 00:00:00) while time zone support is active.
+inventree-worker  |   warnings.warn(
+inventree-worker  | /root/.local/lib/python3.14/site-packages/django/db/models/fields/__init__.py:1612: RuntimeWarning: DateTimeField NotesImage.date received a naive datetime (2026-09-11 00:00:00) while time zone support is active.
+inventree-worker  |   warnings.warn(
+
+=== 5. POSTGRES TABLES ===
+                       List of relations
+ Schema |                 Name                 | Type  | Owner  
+--------+--------------------------------------+-------+--------
+ public | account_emailaddress                 | table | pguser
+ public | account_emailconfirmation            | table | pguser
+ public | audit_auditlogentry                  | table | pguser
+ public | auth_group                           | table | pguser
+ public | auth_group_permissions               | table | pguser
+ public | auth_permission                      | table | pguser
+ public | auth_user                            | table | pguser
+ public | auth_user_groups                     | table | pguser
+ public | auth_user_user_permissions           | table | pguser
+ public | build_build                          | table | pguser
+ public | build_builditem                      | table | pguser
+ public | build_buildline                      | table | pguser
+ public | common_attachment                    | table | pguser
+ public | common_barcodescanresult             | table | pguser
+ public | common_customunit                    | table | pguser
+
+=== 6. INDEPENDENT EXERCISE: /api/part/ & /api/stock/ KEYS ===
+part keys: ['count', 'next', 'previous', 'results']
+stock keys: ['count', 'next', 'previous', 'results']
+
+=== 7. FAILURE SIMULATION: WORKER-STOP DRILL ===
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS

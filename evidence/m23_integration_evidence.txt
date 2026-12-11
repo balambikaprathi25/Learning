@@ -1,0 +1,7 @@
+# Lab 23: Idempotent ERP Integration & Replay Evidence
+First delivery: po_pk=5, created=True | Duplicate replay: po_pk=5, created=False | Idempotent=True
+ id | reference |            description             |           link           
+----+-----------+------------------------------------+--------------------------
+  5 | PO-0013   | Synced from ERP (ERP-PO-2026-9001) | urn:erp:ERP-PO-2026-9001
+(1 row)
+

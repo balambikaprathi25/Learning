@@ -1,0 +1,90 @@
+=== 1. PINNED COMMIT ===
+661af73ed
+
+=== 2. LICENSE ===
+MIT License
+
+
+=== 3. BACKEND APPS & SETTINGS PACKAGE ===
+InvenTree
+_testfolder
+audit
+build
+common
+company
+config_template.yaml
+data_exporter
+generic
+gunicorn.conf.py
+importer
+locale
+machine
+manage.py
+order
+part
+plugin
+plugins
+pricing
+report
+scim
+script
+stock
+templates
+users
+web
+
+=== 4. API VERSION ===
+4:INVENTREE_API_VERSION = 595
+
+=== 5. BARCODE ENGINE & BUILTINS ===
+src/backend/InvenTree/plugin/base/barcodes/:
+__init__.py
+api.py
+helper.py
+mixins.py
+serializers.py
+test_barcode.py
+
+src/backend/InvenTree/plugin/builtin/barcodes/:
+__init__.py
+inventree_barcode.py
+manufacturer_barcode.py
+test_inventree_barcode.py
+test_manufacturer_barcode.py
+
+=== 6. PURCHASE ORDER STATUS ===
+8:class PurchaseOrderStatus(StatusCode):
+30:class PurchaseOrderStatusGroups:
+
+=== 7. SCHEDULED TASKS ===
+738:def scheduled_task(
+747:    @scheduled_task(ScheduledTask.DAILY)
+817:@scheduled_task(ScheduledTask.MINUTES, 1)
+855:@scheduled_task(ScheduledTask.DAILY)
+878:@scheduled_task(ScheduledTask.DAILY)
+899:@scheduled_task(ScheduledTask.DAILY)
+
+=== 8. DOCKER COMPOSE IMAGES ===
+# image: inventree/inventree:stable
+        image: postgres:17
+        image: redis:7-alpine
+        image: inventree/inventree:${INVENTREE_TAG:-stable}
+        image: inventree/inventree:${INVENTREE_TAG:-stable}
+        image: caddy:alpine
+
+=== 9. INDEPENDENT EXERCISE: SALES ORDERS & TESTS ===
+302:class SalesOrderReportContext(report.mixins.BaseReportContext, TypedDict):
+1515:class SalesOrder(AuditedOrderMixin, TotalPriceMixin, Order):
+2617:class SalesOrderLineItem(AuditedLineItemMixin, OrderLineItem):
+2757:class SalesOrderShipmentReportContext(report.mixins.BaseReportContext, TypedDict):
+2779:class SalesOrderShipment(
+3287:class SalesOrderExtraLine(AuditedLineItemMixin, OrderExtraLine):
+3313:class SalesOrderAllocation(models.Model):
+src/backend/InvenTree/order/test_api.py
+src/backend/InvenTree/order/test_audit.py
+src/backend/InvenTree/order/test_sales_order.py
+src/backend/InvenTree/order/test_views.py
+src/backend/InvenTree/order/tests.py
+
+=== 10. FAILURE SIMULATION: NONEXISTENT 'class Supplier' ===
+src/backend/InvenTree/plugin/base/supplier/helpers.py:11:class Supplier:

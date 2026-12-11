@@ -1,0 +1,7 @@
+# Lab 22: AI Demand Forecasting & Backtest Evidence
+Created AP_Signal: 7 1071.0 0.971 14d forecast=127.5/d, MAPE=2.86%, reorder=1071.0
+ id | part_id |        signal_type        |  value  | confidence |                    rationale                     
+----+---------+---------------------------+---------+------------+--------------------------------------------------
+  7 |       1 | BACKTEST_REORDER_PROPOSAL | 1071.00 |      0.971 | 14d forecast=127.5/d, MAPE=2.86%, reorder=1071.0
+(1 row)
+

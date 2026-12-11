@@ -1,0 +1,37 @@
+=== 1. CREATE PURCHASE ORDER & LINE ITEM (5,000 units) ===
+PO PK: 1, Line PK: 1
+ id | reference | status 
+----+-----------+--------
+  1 | PO-0001   |     10
+(1 row)
+
+
+=== 2. ISSUE / PLACE PO (PENDING 10 -> PLACED 20) ===
+{"pk":1,"created_by":{"pk":1,"username":"Bala","first_name":"","last_name":"","email":"p.balambika3@gmail.com"},"creation_date":"2026-12-10","issue_date":"2026-12-10","start_date":null,"target_date":null,"description":"Lab 08 Capacitor Restock","line_items":1,"completed_lines":0,"link":"","project_code":null,"reference":"PO-0001","responsible":null,"contact":null,"address":null,"status":20,"status_text":"Placed","status_custom_key":null,"barcode_hash":"","overdue":false,"address_detail":null,"contact_detail":null,"project_code_detail":null,"project_code_label":null,"responsible_detail":null,"parameters":[],"tags":[],"complete_date":null,"supplier":1,"supplier_detail":{"pk":1,"active":true,"name":"Mouser Electronics","description":"","image":null,"thumbnail":"/static/img/blank_image.thumbnail.png","currency":"USD","tax_id":""},"supplier_reference":"","supplier_name":"Mouser Electronics","total_price":105.0,"order_currency":null,"destination":null,"receiving_company":null,"receiving_company_detail":null,"delivery_address":null,"delivery_address_detail":null,"updated_at":"2026-12-10 16:27"}
+ id | reference | status 
+----+-----------+--------
+  1 | PO-0001   |     20
+(1 row)
+
+
+=== 3. PARTIAL RECEIPT (3,000 units into B14 [loc 3]) ===
+[{"pk":13,"part":1,"quantity":3000.0,"serial":"","batch":"","location":3,"belongs_to":null,"build":null,"consumed_by":null,"customer":null,"delete_on_deplete":true,"expiry_date":null,"in_stock":true,"is_building":false,"link":"","owner":null,"packaging":null,"parent":null,"purchase_order":1,"purchase_order_reference":"PO-0001","sales_order":null,"sales_order_reference":null,"status":10,"status_text":"OK","status_custom_key":10,"supplier_part":1,"SKU":"80-C0805C104K5R","MPN":null,"barcode_hash":"","creation_date":"2026-12-10 16:27","stocktake_date":null,"updated":"2026-12-10 16:27","purchase_price":0.021,"purchase_price_currency":"USD","allocated":0.0,"expired":false,"installed_items":0,"child_items":0,"stale":false,"part_detail":{"pk":1,"IPN":"","barcode_hash":"","category_default_location":null,"default_location":null,"default_expiry":0,"name":"CAP-100nF-0805","revision":"A","full_name":"CAP-100nF-0805 | A","description":"100nF 50V X7R","image":null,"thumbnail":"/static/img/blank_image.thumbnail.png","active":true,"locked":false,"assembly":false,"component":true,"minimum_stock":"5000.000000","is_template":false,"purchaseable":true,"salable":false,"testable":false,"trackable":false,"virtual":false,"consumable":false,"units":"","pricing_min":null,"pricing_max":null}}]
+
+=== 4. COMPLETE RECEIPT (Remaining 2,000 units) & COMPLETE PO ===
+[{"pk":14,"part":1,"quantity":2000.0,"serial":"","batch":"","location":3,"belongs_to":null,"build":null,"consumed_by":null,"customer":null,"delete_on_deplete":true,"expiry_date":null,"in_stock":true,"is_building":false,"link":"","owner":null,"packaging":null,"parent":null,"purchase_order":1,"purchase_order_reference":"PO-0001","sales_order":null,"sales_order_reference":null,"status":10,"status_text":"OK","status_custom_key":10,"supplier_part":1,"SKU":"80-C0805C104K5R","MPN":null,"barcode_hash":"","creation_date":"2026-12-10 16:27","stocktake_date":null,"updated":"2026-12-10 16:27","purchase_price":0.021,"purchase_price_currency":"USD","allocated":0.0,"expired":false,"installed_items":0,"child_items":0,"stale":false,"part_detail":{"pk":1,"IPN":"","barcode_hash":"","category_default_location":null,"default_location":null,"default_expiry":0,"name":"CAP-100nF-0805","revision":"A","full_name":"CAP-100nF-0805 | A","description":"100nF 50V X7R","image":null,"thumbnail":"/static/img/blank_image.thumbnail.png","active":true,"locked":false,"assembly":false,"component":true,"minimum_stock":"5000.000000","is_template":false,"purchaseable":true,"salable":false,"testable":false,"trackable":false,"virtual":false,"consumable":false,"units":"","pricing_min":null,"pricing_max":null}}]
+{"detail":"Purchase Order is already Complete","transition":"complete_order","state":30,"blocking_reason":null}
+
+=== 5. SQL PROOF: PO STATUS (30) & RECEIVED STOCK ROWS ===
+ id | reference | status 
+----+-----------+--------
+  1 | PO-0001   |     30
+(1 row)
+
+ id | part_id | location_id | quantity | batch | purchase_price 
+----+---------+-------------+----------+-------+----------------
+(0 rows)
+
+
+=== 6. FAILURE SIMULATION: RECEIVE AGAINST CANCELLED PO ===
+{"non_field_errors":["Lines can only be received against an order marked as 'PLACED'"]}
+HTTP_STATUS:400

@@ -1,0 +1,29 @@
+=== 1. PAGINATION (limit=2&offset=1) ===
+{
+    "count": 3,
+    "next": null,
+    "previous": "http://localhost/api/part/?limit=2",
+    "results": [
+        {
+            "active": true,
+            "assembly": true,
+            "barcode_hash": "",
+            "category": 5,
+            "category_name": "Assemblies",
+            "component": true,
+            "creation_date": "2026-12-10",
+            "creation_user": 1,
+            "default_expiry": 0,
+            "default_location": null,
+            "description": "Main Controller Board",
+            "full_name": "CTRL-BRD-A | A",
+
+=== 2. PATCH minimum_stock -> 6000 ===
+Updated minimum_stock: 6000.0
+
+=== 3. 400 FIELD CONTRACT (Missing name) ===
+{"name":["This field is required."]}
+HTTP_STATUS:400
+
+=== 4. ACTION ENDPOINT (StockCount) ===
+{"items":[{"pk":1,"quantity":"8990.00000","status":null,"merge":false}],"notes":"Lab 11 count","location":null}

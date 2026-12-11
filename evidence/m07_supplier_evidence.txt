@@ -1,0 +1,52 @@
+=== 0. CHECK CURRENT STOCK QUANTITIES ===
+ id | part_id | location_id |  quantity  |  batch  
+----+---------+-------------+------------+---------
+  1 |       1 |           5 | 9000.00000 | RB-2291
+  2 |       1 |           5 | 1000.00000 | RB-2291
+(2 rows)
+
+
+=== 1. CREATE COMPANIES (Mouser, TDK, Digi-Key) ===
+Company PKs -> Mouser: 1, TDK: 2, Digi-Key: 3
+
+=== 2. CREATE SUPPLIER PARTS & PRICE BREAKS ===
+SupplierPart PKs -> Mouser: 1, Digi-Key: 2
+
+=== 3. DB PROOF (3 TABLES) ===
+ id |         name         | is_supplier | is_manufacturer | currency 
+----+----------------------+-------------+-----------------+----------
+  1 | Mouser Electronics   | t           | f               | USD
+  2 | TDK Corporation      | t           | t               | JPY
+  3 | Digi-Key Electronics | t           | f               | USD
+(3 rows)
+
+
+=== 4. FAILURE SIMULATION: SUPPLIERPART ON NON-SUPPLIER (TDK) ===
+{"available":0.0,"availability_updated":null,"description":null,"in_stock":null,"on_order":0.0,"link":null,"active":true,"primary":false,"manufacturer_detail":null,"manufacturer_part":null,"manufacturer_part_detail":null,"MPN":null,"note":null,"pk":3,"barcode_hash":"","packaging":null,"pack_quantity":"1","pack_quantity_native":1.0,"part":1,"pretty_name":"TDK Corporation | TDK-INVALID-SKU","SKU":"TDK-INVALID-SKU","supplier":2,"supplier_detail":{"pk":2,"active":true,"name":"TDK Corporation","description":"","image":null,"thumbnail":"/static/img/blank_image.thumbnail.png","currency":"JPY","tax_id":""},"updated":"2026-12-10 16:22","part_detail":{"pk":1,"IPN":"","barcode_hash":"","category_default_location":null,"default_location":null,"default_expiry":0,"name":"CAP-100nF-0805","revision":"A","full_name":"CAP-100nF-0805 | A","description":"100nF 50V X7R","image":null,"thumbnail":"/static/img/blank_image.thumbnail.png","active":true,"locked":false,"assembly":false,"component":true,"minimum_stock":"5000.000000","is_template":false,"purchaseable":true,"salable":false,"testable":false,"trackable":false,"virtual":false,"consumable":false,"units":"","pricing_min":null,"pricing_max":null},"tags":[],"price_breaks":[],"parameters":[]}
+HTTP_STATUS:201
+
+=== 5. VERIFIED COMPANY_* TABLES IN POSTGRES ===
+                 List of relations
+ Schema |           Name           | Type  | Owner  
+--------+--------------------------+-------+--------
+ public | company_address          | table | pguser
+ public | company_company          | table | pguser
+ public | company_contact          | table | pguser
+ public | company_manufacturerpart | table | pguser
+(4 rows)
+
+
+=== 6. VERIFIED SUPPLIER TABLES IN POSTGRES ===
+                 List of relations
+ Schema |          Name           | Type  | Owner  
+--------+-------------------------+-------+--------
+ public | part_supplierpart       | table | pguser
+ public | part_supplierpricebreak | table | pguser
+(2 rows)
+
+       table_name        
+-------------------------
+ part_supplierpart
+ part_supplierpricebreak
+(2 rows)
+

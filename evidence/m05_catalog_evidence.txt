@@ -1,0 +1,22 @@
+=== 1. CREATE CATEGORY TREE (Electronics > Passive > Capacitors) ===
+Category PKs -> Electronics: 1, Passive: 2, Capacitors: 3, ICs: 4, Assemblies: 5
+
+=== 2. CREATE PARTS (CAP-100nF-0805, Trackable IC, Assembly CTRL-BRD-A) ===
+Part PKs -> CAP-100nF-0805: 1, MCU-STM32F4: 2, CTRL-BRD-A: 3
+
+=== 3. DB PROOF (part_part) ===
+ id |      name      | revision | component | assembly | trackable | minimum_stock 
+----+----------------+----------+-----------+----------+-----------+---------------
+  3 | CTRL-BRD-A     | A        | t         | t        | t         |      0.000000
+  2 | MCU-STM32F4    | A        | t         | f        | t         |    100.000000
+  1 | CAP-100nF-0805 | A        | t         | f        | f         |   5000.000000
+(3 rows)
+
+
+=== 4. FAILURE SIMULATION: DUPLICATE NAME+REVISION ===
+Same category (blocked):
+{"non_field_errors":["The fields name, IPN, revision must make a unique set."]}
+HTTP_STATUS:400
+Different category (allowed per validate_unique):
+{"non_field_errors":["The fields name, IPN, revision must make a unique set."]}
+HTTP_STATUS:400

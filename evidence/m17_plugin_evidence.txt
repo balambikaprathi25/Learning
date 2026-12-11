@@ -1,0 +1,104 @@
+=== 1. VERIFY PLUGIN REGISTRATION & TRIGGER EVENT ===
+[
+    {
+        "pk": 22,
+        "key": "arivien-autopilot",
+        "name": "ARIVIEN Autopilot",
+        "package_name": "arivien-autopilot",
+        "active": false,
+        "meta": {
+            "slug": null,
+            "human_name": null,
+            "description": null,
+            "author": null,
+            "pub_date": null,
+            "version": null,
+            "website": null,
+            "license": null,
+            "package_path": null,
+            "settings_url": null
+        },
+        "mixins": {},
+        "is_builtin": false,
+        "is_sample": false,
+        "is_installed": true,
+        "is_package": true,
+        "is_mandatory": false
+
+=== 2. SQL PROOF: arivien_autopilot_ap_signal ROWS ===
+
+=== 3. FAILURE SIMULATION: BROKEN PLUGIN ISOLATION ===
+Server HTTP Status with broken plugin present: 200
+=== 1. TRIGGER PART EVENT & CHECK autopilot_appartlog ===
+
+=== 2. RUN DAILY ROLLUP & CHECK autopilot_apsignal ===
+=== 1. TRIGGER PART EVENT & CHECK autopilot_appartlog ===
+
+=== 2. RUN DAILY ROLLUP & CHECK autopilot_apsignal ===
+=== 1. TRIGGER PART EVENT & CHECK autopilot_appartlog ===
+
+=== 2. RUN DAILY ROLLUP & CHECK autopilot_apsignal ===
+=== 1. TRIGGER PART EVENT & CHECK autopilot_appartlog ===
+
+=== 2. RUN DAILY ROLLUP & CHECK autopilot_apsignal ===
+=== 1. TRIGGER PART EVENT & CHECK autopilot_appartlog ===
+
+=== 2. RUN DAILY ROLLUP & CHECK autopilot_apsignal ===
+=== 1. TRIGGER PART EVENT & CHECK autopilot_appartlog ===
+
+=== 2. RUN DAILY ROLLUP & CHECK autopilot_apsignal ===
+=== 1. TRIGGER PART EVENT & CHECK autopilot_appartlog ===
+
+=== 2. RUN DAILY ROLLUP & CHECK autopilot_apsignal ===
+=== 1. TRIGGER PART EVENT & CHECK autopilot_appartlog ===
+ id | action | created | part_id 
+----+--------+---------+---------
+(0 rows)
+
+
+=== 2. RUN DAILY ROLLUP & CHECK autopilot_apsignal ===
+ id |  signal_type   |  value  | confidence |            rationale            |            created            | part_id 
+----+----------------+---------+------------+---------------------------------+-------------------------------+---------
+  6 | DAILY_FORECAST |  100.00 |        0.9 | Lead-time safety stock proposal | 2026-12-11 06:00:23.18968+00  |       3
+  5 | DAILY_FORECAST |  100.00 |        0.9 | Lead-time safety stock proposal | 2026-12-11 06:00:23.188051+00 |       2
+  4 | DAILY_FORECAST | 6000.00 |        0.9 | Lead-time safety stock proposal | 2026-12-11 06:00:23.185507+00 |       1
+(3 rows)
+
+=== 3. CREATE NEW PART TO TRIGGER part_part.saved -> autopilot_appartlog ===
+ id | action | created | part_id 
+----+--------+---------+---------
+(0 rows)
+
+=== 3. TRIGGER PART SAVE -> autopilot_appartlog ===
+ id | action | created | part_id 
+----+--------+---------+---------
+(0 rows)
+
+=== 3. TRIGGER PART SAVE -> autopilot_appartlog ===
+ id | action | created | part_id 
+----+--------+---------+---------
+(0 rows)
+
+
+
+ id | action | created | part_id 
+----+--------+---------+---------
+(0 rows)
+
+ id | action | created | part_id 
+----+--------+---------+---------
+(0 rows)
+
+ id | action | created | part_id 
+----+--------+---------+---------
+(0 rows)
+
+ id | action | created | part_id 
+----+--------+---------+---------
+(0 rows)
+
+ id |         action          |            created            | part_id 
+----+-------------------------+-------------------------------+---------
+  1 | SAVED (part_part.saved) | 2026-12-11 07:10:15.536553+00 |       1
+(1 row)
+

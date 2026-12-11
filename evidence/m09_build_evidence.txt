@@ -1,0 +1,147 @@
+=== 0. CHECK RECEIVED STOCK ITEMS FROM LAB 08 (PKs 13 & 14) ===
+ id | part_id | location_id |  quantity  | batch | purchase_price 
+----+---------+-------------+------------+-------+----------------
+ 13 |       1 |           3 | 3000.00000 |       |       0.021000
+ 14 |       1 |           3 | 2000.00000 |       |       0.021000
+(2 rows)
+
+
+=== 1. ADD BOM LINES TO CTRL-BRD-A (Part 3: 2x CAP-100nF-0805, 1x MCU-STM32F4) ===
+BOM Item PKs -> CAP: 1, IC: 2
+
+=== 2. CREATE BUILD ORDER (5x CTRL-BRD-A, BO-0001) ===
+Build PK: 1
+
+=== 3. AUTO-ALLOCATE STOCK & COMPLETE BUILD ===
+{"task_id":"def9383e8d2949788c0670df297c628a","exists":true,"pending":true,"complete":false,"success":false,"http_status":200}
+{"non_field_errors":["A list of build outputs must be provided"]}
+
+=== 4. SQL PROOF: BUILD STATUS (40), FINISHED STOCK & BUILDITEM ALLOCATIONS ===
+ id | reference | status | completed 
+----+-----------+--------+-----------
+  1 | BO-0001   |     10 |         0
+(1 row)
+
+ id | part_id | location_id | quantity | serial 
+----+---------+-------------+----------+--------
+(0 rows)
+
+ id | build_line_id | stock_item_id | quantity 
+----+---------------+---------------+----------
+(0 rows)
+
+
+=== 5. FAILURE SIMULATION: COMPLETE BUILD WITH INSUFFICIENT ALLOCATION ===
+{"outputs":["This field is required."],"location":["This field is required."]}
+HTTP_STATUS:400
+=== 1. VERIFY ASYNC AUTO-ALLOCATION ROWS IN build_builditem ===
+ id | build_id | stock_item_id | quantity 
+----+----------+---------------+----------
+(0 rows)
+
+
+=== 2. CREATE BUILD OUTPUTS (5x CTRL-BRD-A, serials BRD-001 to BRD-005) ===
+{"serial_numbers":["Invalid group: BRD-001","Invalid group: BRD-005"]}
+Output items payload: []
+
+=== 3. COMPLETE OUTPUTS & FINISH BUILD (STATUS 40) ===
+{"non_field_errors":["A list of build outputs must be provided"]}
+{"accept_unallocated":["Required stock has not been fully allocated"],"accept_incomplete":["Required build quantity has not been completed"]}
+
+=== 4. FINAL SQL PROOF (BUILD STATUS 40, FINISHED SERIALS & COMPONENT CONSUMPTION) ===
+ id | reference | status | completed 
+----+-----------+--------+-----------
+  1 | BO-0001   |     10 |         0
+(1 row)
+
+ id | part_id | location_id | quantity | serial | is_building 
+----+---------+-------------+----------+--------+-------------
+(0 rows)
+
+ id | part_id | location_id |  quantity  |  batch  
+----+---------+-------------+------------+---------
+  1 |       1 |           5 | 9000.00000 | RB-2291
+ 13 |       1 |           3 | 3000.00000 | 
+ 14 |       1 |           3 | 2000.00000 | 
+(3 rows)
+
+=== 1. FETCH BUILD LINES & ALLOCATE STOCK DIRECTLY (/api/build/1/allocate/) ===
+Allocation items: [{"build_line": 1, "stock_item": 1, "quantity": 10}, {"build_line": 2, "stock_item": 3, "quantity": 1}, {"build_line": 2, "stock_item": 4, "quantity": 1}, {"build_line": 2, "stock_item": 5, "quantity": 1}, {"build_line": 2, "stock_item": 6, "quantity": 1}, {"build_line": 2, "stock_item": 7, "quantity": 1}]
+{"items":{"1":{"output":["Build output must be specified for allocation of tracked parts"]},"2":{"output":["Build output must be specified for allocation of tracked parts"]},"3":{"output":["Build output must be specified for allocation of tracked parts"]},"4":{"output":["Build output must be specified for allocation of tracked parts"]},"5":{"output":["Build output must be specified for allocation of tracked parts"]}}}
+
+=== 2. CREATE 5 BUILD OUTPUTS (SERIALS 2001-2005) ===
+[{"pk":15,"part":3,"quantity":1.0,"serial":"2001","batch":"","location":5,"belongs_to":null,"build":1,"consumed_by":null,"customer":null,"delete_on_deplete":true,"expiry_date":null,"in_stock":false,"is_building":true,"link":"","owner":null,"packaging":null,"parent":null,"purchase_order":null,"purchase_order_reference":null,"sales_order":null,"sales_order_reference":null,"status":10,"status_text":"
+Output items payload: [{"output": 15}, {"output": 16}, {"output": 17}, {"output": 18}, {"output": 19}]
+
+=== 3. COMPLETE OUTPUTS & FINISH BUILD (STATUS 40) ===
+{"outputs":{"0":{"output":["This build output is not fully allocated"]},"1":{"output":["This build output is not fully allocated"]},"2":{"output":["This build output is not fully allocated"]},"3":{"output":["This build output is not fully allocated"]},"4":{"output":["This build output is not fully allocated"]}}}
+{"accept_unallocated":["Required stock has not been fully allocated"],"accept_incomplete":["Required build quantity has not been completed"]}
+
+=== 4. SQL PROOF: BUILD STATUS (40), FINISHED BOARDS & CONSUMED BATCH RB-2291 ===
+ id | reference | status | completed 
+----+-----------+--------+-----------
+  1 | BO-0001   |     20 |         0
+(1 row)
+
+ id | part_id | location_id | quantity | serial | is_building 
+----+---------+-------------+----------+--------+-------------
+ 15 |       3 |           5 |  1.00000 | 2001   | t
+ 16 |       3 |           5 |  1.00000 | 2002   | t
+ 17 |       3 |           5 |  1.00000 | 2003   | t
+ 18 |       3 |           5 |  1.00000 | 2004   | t
+ 19 |       3 |           5 |  1.00000 | 2005   | t
+(5 rows)
+
+ id | part_id | location_id |  quantity  |  batch  
+----+---------+-------------+------------+---------
+  1 |       1 |           5 | 9000.00000 | RB-2291
+(1 row)
+
+=== 1. ALLOCATE UNTRACKED CAPACITORS + TRACKED MCUs TO OUTPUTS 15..19 ===
+{"items":[{"build_line":1,"stock_item":1,"quantity":"10.00000","output":null},{"build_line":2,"stock_item":3,"quantity":"1.00000","output":15},{"build_line":2,"stock_item":4,"quantity":"1.00000","output":16},{"build_line":2,"stock_item":5,"quantity":"1.00000","output":17},{"build_line":2,"stock_item":6,"quantity":"1.00000","output":18},{"build_line":2,"stock_item":7,"quantity":"1.00000","output":19}]}
+
+=== 2. COMPLETE OUTPUTS (15..19) & FINISH BUILD (STATUS 40) ===
+{"task_id":"9dd4c691220e4b8a841abcb6cc6d1f22","exists":true,"pending":true,"complete":false,"success":false,"http_status":200}
+{"accept_incomplete":["Required build quantity has not been completed"]}
+
+=== 3. SQL PROOF: BUILD STATUS (40), FINISHED BOARDS & CONSUMED BATCH RB-2291 ===
+ id | reference | status | completed 
+----+-----------+--------+-----------
+  1 | BO-0001   |     20 |         0
+(1 row)
+
+ id | part_id | location_id | quantity | serial | is_building 
+----+---------+-------------+----------+--------+-------------
+ 15 |       3 |           5 |  1.00000 | 2001   | t
+ 16 |       3 |           5 |  1.00000 | 2002   | t
+ 17 |       3 |           5 |  1.00000 | 2003   | t
+ 18 |       3 |           5 |  1.00000 | 2004   | t
+ 19 |       3 |           5 |  1.00000 | 2005   | t
+(5 rows)
+
+ id | part_id | location_id |  quantity  |  batch  
+----+---------+-------------+------------+---------
+  1 |       1 |           5 | 9000.00000 | RB-2291
+(1 row)
+
+=== 4. FINALIZE BUILD (STATUS 40) AFTER ASYNC COMPLETE ===
+{"accept_overallocated":"reject","accept_unallocated":false,"accept_incomplete":false}
+ id | reference | status | completed 
+----+-----------+--------+-----------
+  1 | BO-0001   |     20 |         5
+(1 row)
+
+ id | part_id | location_id | quantity | serial | is_building 
+----+---------+-------------+----------+--------+-------------
+ 15 |       3 |           5 |  1.00000 | 2001   | f
+ 16 |       3 |           5 |  1.00000 | 2002   | f
+ 17 |       3 |           5 |  1.00000 | 2003   | f
+ 18 |       3 |           5 |  1.00000 | 2004   | f
+ 19 |       3 |           5 |  1.00000 | 2005   | f
+(5 rows)
+
+ id | part_id | location_id |  quantity  |  batch  
+----+---------+-------------+------------+---------
+  1 |       1 |           5 | 8990.00000 | RB-2291
+(1 row)
+

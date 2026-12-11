@@ -1,0 +1,37 @@
+=== 1. SCHEDULED TASKS INVENTORY ===
+738:def scheduled_task(
+747:    @scheduled_task(ScheduledTask.DAILY)
+817:@scheduled_task(ScheduledTask.MINUTES, 1)
+855:@scheduled_task(ScheduledTask.DAILY)
+878:@scheduled_task(ScheduledTask.DAILY)
+899:@scheduled_task(ScheduledTask.DAILY)
+922:@scheduled_task(ScheduledTask.DAILY)
+950:@scheduled_task(ScheduledTask.DAILY)
+976:@scheduled_task(ScheduledTask.DAILY)
+1063:@scheduled_task(ScheduledTask.DAILY)
+
+=== 2. POSTGRES DJANGO-Q2 TABLES ===
+              List of relations
+ Schema |       Name        | Type  | Owner  
+--------+-------------------+-------+--------
+ public | django_q_ormq     | table | pguser
+ public | django_q_schedule | table | pguser
+ public | django_q_task     | table | pguser
+(3 rows)
+
+
+=== 3. ENQUEUE ASYNC TASK & FAILURE DRILL ===
+Enqueued success task: 86cb58c5842345708676892a3ddfe0e8 and failing task: 26441cd81d634a38b0c306c44b62a1a2
+              name               |           func            | success |                                                                                                                                                                                          result                                                                                                                                                                                          
+---------------------------------+---------------------------+---------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ oranges-aspen-pluto-colorado    | math.sqrt                 | f       | gAWVDgEAAAAAAABYBwEAAGV4cGVjdGVkIGEgbm9ubmVnYXRpdmUgaW5wdXQsIGdvdCAtMS4wIDogVHJhY2ViYWNrIChtb3N0IHJlY2VudCBjYWxsIGxhc3QpOgogIEZpbGUgIi9yb290Ly5sb2NhbC9saWIvcHl0aG9uMy4xNC9zaXRlLXBhY2thZ2VzL2RqYW5nb19xL3dvcmtlci5weSIsIGxpbmUgMTA0LCBpbiB3b3JrZXIKICAgIHJlcyA9IGYoKnRhc2tbImFyZ3MiXSwgKip0YXNrWyJrd2FyZ3MiXSkKVmFsdWVFcnJvcjogZXhwZWN0ZWQgYSBub25uZWdhdGl2ZSBpbnB1dCwgZ290IC0xLjAKlC4=
+ spaghetti-montana-georgia-vegan | math.sqrt                 | t       | gAWVCgAAAAAAAABHQCgAAAAAAAAu
+ seven-friend-avocado-cardinal   | InvenTree.tasks.heartbeat | t       | 
+ indigo-louisiana-floor-winner   | InvenTree.tasks.heartbeat | t       | 
+ vermont-ack-mars-echo           | InvenTree.tasks.heartbeat | t       | 
+(5 rows)
+
+
+=== 4. REDIS STOP & RECOVERY DRILL ===
+NAME              IMAGE            COMMAND                  SERVICE           CREATED             STATUS                            PORTS
+inventree-cache   redis:7-alpine   "docker-entrypoint.s…"   inventree-cache   About an hour ago   Up 3 seconds (health: starting)   6379/tcp

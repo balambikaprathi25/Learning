@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arivien-autopilot"
+version = "0.1.0"
+description = "ARIVIEN AI Inventory Autopilot Plugin"
+requires-python = ">=3.9"
+
+[tool.setuptools.packages.find]
+include = ["arivien_autopilot*"]
+
+[project.entry-points."inventree_plugins"]
+arivien_autopilot = "arivien_autopilot.plugin:AutopilotPlugin"

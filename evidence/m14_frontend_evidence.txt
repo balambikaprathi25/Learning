@@ -1,0 +1,29 @@
+=== 1. FRONTEND PACKAGE STACK (Mantine + Lingui) ===
+        "@mantine/core": "^9.7.1",
+        "react": "^19.2.7",
+        "@lingui/cli": "^5.9.5",
+
+=== 2. FRONTEND DIRECTORY TREE & API SEAMS ===
+/workspaces/Learning/inventree-src/src/frontend/src/pages/:
+Auth
+ErrorPage.tsx
+Index
+Notifications.tsx
+build
+company
+core
+part
+purchasing
+sales
+stock
+
+/workspaces/Learning/inventree-src/src/frontend/src/tables/:
+bom
+build
+company
+general
+machine
+notifications
+5:const ApiContext = createContext<AxiosInstance | null>(null);
+18:      <ApiContext.Provider value={api}>{children}</ApiContext.Provider>
+24:  const context = useContext(ApiContext);

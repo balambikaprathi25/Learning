@@ -1,0 +1,108 @@
+=== 1. DOCKER COMPOSE PS ===
+NAME               IMAGE                        COMMAND                  SERVICE            CREATED          STATUS                    PORTS
+inventree-cache    redis:7-alpine               "docker-entrypoint.s…"   inventree-cache    10 minutes ago   Up 10 minutes (healthy)   6379/tcp
+inventree-db       postgres:17                  "docker-entrypoint.s…"   inventree-db       10 minutes ago   Up 10 minutes (healthy)   5432/tcp
+inventree-proxy    caddy:alpine                 "caddy run --config …"   inventree-proxy    10 minutes ago   Up 8 minutes (healthy)    0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+inventree-server   inventree/inventree:stable   "/bin/bash ./init.sh…"   inventree-server   10 minutes ago   Up 10 minutes (healthy)   8000/tcp
+inventree-worker   inventree/inventree:stable   "/bin/bash ./init.sh…"   inventree-worker   10 minutes ago   Up 8 minutes (healthy)    8000/tcp
+
+=== 2. FIRST AUTHENTICATED API CALL (/api/part/) ===
+{
+    "detail": "Invalid token header. No credentials provided."
+}
+
+=== 3. CONFIG TEMPLATE HEAD ===
+# InvenTree Configuration Template
+# Ref: https://docs.inventree.org/en/stable/start/config/
+# Note: Environment variables take precedence over values set in this file
+
+# Secret key for backend
+# Use the environment variable INVENTREE_SECRET_KEY_FILE
+#secret_key_file: '/etc/inventree/secret_key.txt'
+# Use the environment variable INVENTREE_OIDC_PRIVATE_KEY or INVENTREE_OIDC_PRIVATE_KEY_FILE
+#oidc_private_key: '-----BEGIN PRIVATE KEY-----aaa'
+#oidc_private_key_file: '/etc/inventree/oidc.key'
+
+# Database backend selection - Configure backend database settings
+# Documentation: https://docs.inventree.org/en/latest/start/config/
+# Note: Database configuration options can also be specified from environmental variables,
+#       with the prefix INVENTREE_DB_
+#       e.g INVENTREE_DB_NAME / INVENTREE_DB_USER / INVENTREE_DB_PASSWORD
+# Do not change this section if you are using the package - use `inventree config` instead
+# TO MAINTAINERS: Do not change database strings
+database:
+  # --- Available options: ---
+  # engine: Database engine. Selection from:
+  #         - mysql
+  #         - postgresql
+  #         - sqlite3
+  # name: Database name
+  # user: Database username (if required)
+  # password: Database password (if required)
+  # host: Database host address (if required)
+  # port: Database host port (if required)
+
+# Base URL for the InvenTree server (or use the environment variable INVENTREE_SITE_URL)
+# site_url: 'http://localhost:8000'
+
+# Set debug to False to run in production mode, or use the environment variable INVENTREE_DEBUG
+debug: False
+
+# Additional debug options
+debug_querycount: False
+debug_silk: False
+debug_silk_profiling: False
+
+=== 4. DB PROOF (part_part count) ===
+
+=== 5. FAILURE SIMULATION: INVALID YAML LOGS ===
+inventree-server  |   File "/root/.local/lib/python3.14/site-packages/yaml/constructor.py", line 49, in get_single_data
+inventree-server  |     node = self.get_single_node()
+inventree-server  |   File "/root/.local/lib/python3.14/site-packages/yaml/composer.py", line 36, in get_single_node
+inventree-server  |     document = self.compose_document()
+inventree-server  |   File "/root/.local/lib/python3.14/site-packages/yaml/composer.py", line 55, in compose_document
+inventree-server  |     node = self.compose_node(None, None)
+inventree-server  |   File "/root/.local/lib/python3.14/site-packages/yaml/composer.py", line 84, in compose_node
+inventree-server  |     node = self.compose_mapping_node(anchor)
+inventree-server  |   File "/root/.local/lib/python3.14/site-packages/yaml/composer.py", line 133, in compose_mapping_node
+inventree-server  |     item_value = self.compose_node(node, item_key)
+inventree-server  |   File "/root/.local/lib/python3.14/site-packages/yaml/composer.py", line 82, in compose_node
+inventree-server  |     node = self.compose_sequence_node(anchor)
+inventree-server  |   File "/root/.local/lib/python3.14/site-packages/yaml/composer.py", line 110, in compose_sequence_node
+inventree-server  |     while not self.check_event(SequenceEndEvent):
+inventree-server  |               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+inventree-server  |   File "/root/.local/lib/python3.14/site-packages/yaml/parser.py", line 98, in check_event
+inventree-server  |     self.current_event = self.state()
+inventree-server  |                          ~~~~~~~~~~^^
+inventree-server  |   File "/root/.local/lib/python3.14/site-packages/yaml/parser.py", line 483, in parse_flow_sequence_entry
+inventree-server  |     raise ParserError("while parsing a flow sequence", self.marks[-1],
+inventree-server  |             "expected ',' or ']', but got %r" % token.id, token.start_mark)
+inventree-server  | yaml.parser.ParserError: while parsing a flow sequence
+inventree-server  |   in "/home/inventree/data/config.yaml", line 279, column 15
+inventree-server  | expected ',' or ']', but got '<stream end>'
+inventree-server  |   in "/home/inventree/data/config.yaml", line 280, column 1
+
+=== 6. VERIFIED API CALL (/api/part/) ===
+{
+    "detail": "Invalid token header. Token string should not contain spaces."
+}
+
+=== 7. VERIFIED DB PROOF (part_part count) ===
+ count 
+-------
+     0
+(1 row)
+
+
+=== 8. VERIFIED API CALL WITH CLEAN TOKEN ===
+{
+    "detail": "Invalid token."
+}
+
+=== 8. VERIFIED API CALL WITH CLEAN TOKEN ===
+{
+    "detail": "Invalid token."
+}
+
+=== 8. VERIFIED API CALL WITH CLEAN TOKEN ===
+[]
