@@ -94,6 +94,30 @@ Defaults:
 - Ports: 80 and 443 (must be free; the proxy uses them)
 - Data: the `INVENTREE_EXT_VOLUME` folder from `.env` in `contrib/container`
 
+## Blank page in the browser
+
+Symptom: the browser opens `http://localhost` but the page has no style and no
+form, and stays empty.
+
+Cause: the folder `/var/www/static` in the proxy container is empty. The page
+loads, but its JavaScript and CSS files answer 404. The init script does not
+always fill that folder.
+
+Fix:
+
+```bash
+cd ~/inventree-lab/inventree-src/contrib/container
+docker compose exec -T inventree-server \
+  python src/backend/InvenTree/manage.py collectstatic --noinput
+```
+
+The output ends with a line like `705 static files copied`. Reload the browser.
+`03-start-stack.sh` now checks this folder and runs the command when it is
+empty. `06-health-check.sh` has step 2b for it.
+
+Note: `http://127.0.0.1` and the LAN address do not answer, because `.env` sets
+`INVENTREE_SITE_URL="http://localhost"`. Use `http://localhost`.
+
 ## If something fails
 
 1. Run `./91-logs.sh` and read the last lines.

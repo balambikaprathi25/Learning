@@ -28,6 +28,15 @@ set +a
 		echo "No reply from $SITE_URL. Is the stack running?"
 
 	echo
+	echo "=== 2b. WEB PAGE FILES (JavaScript and CSS) ==="
+	asset="$(curl -s "$SITE_URL/web/login" | grep -oE '/static/web/assets/[^"]+\.js' | head -1)"
+	if [ -n "$asset" ]; then
+		curl -s -o /dev/null -w "$asset -> HTTP %{http_code}\n" "$SITE_URL$asset"
+	else
+		echo "The login page did not name any asset. Static files may be missing."
+	fi
+
+	echo
 	echo "=== 3. AUTHENTICATED API CALL (/api/part/) ==="
 	if [ -n "${TOKEN:-}" ]; then
 		curl -s -H "Authorization: Token $TOKEN" "$SITE_URL/api/part/" |

@@ -70,6 +70,12 @@ fi
 say "Starting the containers (first run pulls about 1 GB of images)"
 docker compose up -d
 
+# The web page loads its JavaScript and CSS from /static. The init script does
+# not always fill that folder, and then the browser shows a blank page.
+has_static() {
+	docker compose exec -T inventree-proxy sh -c 'test -d /var/www/static/web/assets' >/dev/null 2>&1
+}
+
 say "Waiting for the proxy to become healthy (up to 10 minutes)"
 deadline=$((SECONDS + 600))
 while [ "$SECONDS" -lt "$deadline" ]; do
@@ -77,6 +83,15 @@ while [ "$SECONDS" -lt "$deadline" ]; do
 	case "$status" in
 					healthy)
 			say "The stack is up"
+			if has_static; then
+				say "The static files are in place"
+			else
+				say "The static files are missing. Collecting them (about 20 seconds)"
+				docker compose exec -T inventree-server \
+					python src/backend/InvenTree/manage.py collectstatic --noinput | tail -2
+				has_static || fail "collectstatic did not fill /var/www/static. Read the logs with ./91-logs.sh"
+				say "The static files are in place"
+			fi
 			docker compose ps
 			echo
 			echo "Open $SITE_URL in the browser."
