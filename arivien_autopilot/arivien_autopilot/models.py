@@ -9,6 +9,10 @@ class AP_PartLog(models.Model):
     class Meta:
         app_label = 'arivien_autopilot'
         db_table = 'autopilot_appartlog'
+        # AP_PartLog gives codenames like 'add_ap_partlog', and InvenTree splits
+        # codenames on '_' (users/serializers.py). That 500s /api/user/me/?roles=true.
+        # The plugin needs no model permissions, so make none.
+        default_permissions = ()
 
 class AP_Signal(models.Model):
     part = models.ForeignKey(Part, on_delete=models.CASCADE, related_name='ap_signals')
@@ -22,3 +26,4 @@ class AP_Signal(models.Model):
         app_label = 'arivien_autopilot'
         db_table = 'autopilot_apsignal'
         indexes = [models.Index(fields=['part', 'created'])]
+        default_permissions = ()

@@ -81,6 +81,11 @@ Runner: `run_labs.py`. Evidence: `~/inventree-lab/evidence/labs/`.
    app-ready guard is false there. Group permissions must be granted directly when
    you seed roles from a script.
 8. A purchase order has no `notes` field at this version; use `description`.
+9. A plugin model whose class name has an underscore in the middle (`AP_PartLog`) makes
+   permission codes like `add_ap_partlog`. InvenTree splits each code on `_` into two
+   parts (`users/serializers.py`), so `/api/user/me/?roles=true` answers 500 and the web
+   login shows an error after the password. The plugin sets `default_permissions = ()`
+   to avoid it.
 
 ## What changed in the Autopilot plugin (`Learning/arivien_autopilot`)
 
