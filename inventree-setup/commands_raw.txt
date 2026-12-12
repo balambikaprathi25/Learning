@@ -1,0 +1,21 @@
+git clone https://github.com/inventree/InvenTree.git inventree-src
+git checkout 661af73
+mkdir -p ../evidence
+cd /workspaces/Learning/inventree-src/contrib/container
+docker compose ps
+# Replace <admin_username> and <admin_password> with the credentials you just created
+# 1. Inject invalid YAML into config.yaml and restart
+# Restore config.yaml if the backup file is still present
+# Option A: Generate/fetch API token for user 'Bala' directly via Django ORM
+export TOKEN="<TOKEN>"
+export TOKEN=$(docker compose exec -T inventree-server python src/backend/InvenTree/manage.py shell -v 0 -c "
+echo "export TOKEN=\"$TOKEN\"" > /workspaces/Learning/evidence/.lab_env
+{
+{ve/"}
+{
+# --- LAB 10: Django Models & ORM Shell Query Pack ---
+{
+# --- LAB 14: Frontend SPA Architecture & API Seams Proof ---
+mkdir -p /workspaces/Learning/arivien_autopilot/arivien_autopilot
+cat << 'EOF' > /workspaces/Learning/arivien_autopilot/arivien_autopilot/apps.py
+cat << 'EOF' > /workspaces/Learning/arivien_autopilot/pyproject.toml
